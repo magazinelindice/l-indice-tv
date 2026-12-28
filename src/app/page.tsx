@@ -143,7 +143,7 @@ function groupByShow(videos: Article[], showMap: Map<string, TvShow>): { show: T
 function Hero({ article, show }: { article: Article; show: TvShow | null }) {
   const image = article.image_url || (article.video_url ? `https://i.ytimg.com/vi/${extractYt(article.video_url) ?? ""}/maxresdefault.jpg` : null);
   return (
-    <section className="relative min-h-[72vh] lg:min-h-[78vh] flex items-end overflow-hidden border-b border-line bg-[#081d22]">
+    <section className="relative min-h-[75vh] lg:min-h-[78vh] flex items-end overflow-hidden border-b border-line bg-[#081d22]">
       {image && (
         <Image
           src={image}
@@ -156,7 +156,7 @@ function Hero({ article, show }: { article: Article; show: TvShow | null }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#081d22] via-[#081d22]/55 to-[#081d22]/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#081d22]/85 via-[#081d22]/30 to-transparent" />
-      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col justify-end min-h-[75vh] lg:min-h-[78vh] px-4 sm:px-6 pt-28 md:pt-36 pb-12 sm:pb-16 lg:pb-20">
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-3 mb-5">
             <span className="meta-label bg-[#990F3D] text-white px-2.5 py-1">
