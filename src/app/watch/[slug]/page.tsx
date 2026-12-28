@@ -1,6 +1,7 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/site-footer";
 import { VideoPlayer } from "@/components/video-player";
@@ -12,6 +13,7 @@ import { formatShortDate } from "@/lib/format";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  "use cache";
   const { slug } = await params;
   const article = await getVideoBySlug(slug);
   if (!article) return { title: "Vidéo" };
@@ -27,7 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function WatchPage({ params }: Props) {
+export default function WatchPage({ params }: Props) {
+  return (
+    <PublicShell>
+      <Suspense fallback={<WatchSkeleton />}>
+        <WatchContent params={params} />
+      </Suspense>
+    </PublicShell>
+  );
+}
+
+async function WatchContent({ params }: Props) {
   const { slug } = await params;
   const article = await getVideoBySlug(slug);
   if (!article) notFound();
@@ -40,7 +52,7 @@ export default async function WatchPage({ params }: Props) {
   const showMap = new Map(shows.map((s) => [s.id, s]));
 
   return (
-    <PublicShell>
+    <>
       <ViewTracker articleId={article.id} />
       <article className="mx-auto max-w-[1600px] px-4 sm:px-6 py-8 sm:py-10">
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -135,7 +147,37 @@ export default async function WatchPage({ params }: Props) {
           </div>
         </section>
       )}
-    </PublicShell>
+    </>
+  );
+}
+
+function WatchSkeleton() {
+  return (
+    <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-8 sm:py-10 animate-pulse">
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-6">
+          <div className="aspect-video w-full max-w-[1280px] bg-[#0C2D34] border border-line" />
+          <div className="max-w-4xl space-y-4">
+            <div className="h-3 w-40 bg-[#174E59]" />
+            <div className="h-12 w-3/4 bg-[#0C2D34]" />
+            <div className="h-4 w-full bg-[#0C2D34]" />
+            <div className="h-4 w-2/3 bg-[#0C2D34]" />
+          </div>
+        </div>
+        <div className="space-y-6">
+          <div className="h-3 w-36 bg-[#174E59]" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-3">
+              <div className="w-36 sm:w-40 shrink-0 aspect-video bg-[#0C2D34] border border-line" />
+              <div className="flex-1 space-y-2 py-1">
+                <div className="h-3 w-20 bg-[#174E59]" />
+                <div className="h-4 w-full bg-[#0C2D34]" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

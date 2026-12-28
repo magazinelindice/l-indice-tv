@@ -16,6 +16,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://vercel.app"),
   title: {
     default: "L'indice TV",
     template: "%s | L'indice TV",

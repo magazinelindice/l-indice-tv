@@ -1,5 +1,6 @@
 ﻿import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/site-footer";
 import { EpisodeCard } from "@/components/video-cards";
@@ -8,20 +9,31 @@ import { getTvShowBySlug, getVideosByShow } from "@/lib/tv";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  "use cache";
   const { slug } = await params;
   const show = await getTvShowBySlug(slug);
   if (!show) return { title: "Émission" };
   return { title: show.title, description: show.description ?? `Tous les épisodes de ${show.title}.` };
 }
 
-export default async function EmissionPage({ params }: Props) {
+export default function EmissionPage({ params }: Props) {
+  return (
+    <PublicShell>
+      <Suspense fallback={<EmissionSkeleton />}>
+        <EmissionContent params={params} />
+      </Suspense>
+    </PublicShell>
+  );
+}
+
+async function EmissionContent({ params }: Props) {
   const { slug } = await params;
   const show = await getTvShowBySlug(slug);
   if (!show) notFound();
   const episodes = await getVideosByShow(show.id, 40);
 
   return (
-    <PublicShell>
+    <>
       <section className="border-b border-line bg-[#0A252B]">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10 sm:py-14">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-end">
@@ -69,6 +81,37 @@ export default async function EmissionPage({ params }: Props) {
           </div>
         )}
       </section>
-    </PublicShell>
+    </>
+  );
+}
+
+function EmissionSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="border-b border-line bg-[#0A252B]">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10 sm:py-14">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-end">
+            <div className="aspect-[2/3] w-full max-w-[280px] bg-[#0C2D34] border border-line" />
+            <div className="pb-2 space-y-4">
+              <div className="h-3 w-24 bg-[#174E59]" />
+              <div className="h-12 w-2/3 max-w-lg bg-[#0C2D34]" />
+              <div className="h-4 w-full max-w-xl bg-[#0C2D34]" />
+              <div className="h-4 w-1/2 max-w-md bg-[#0C2D34]" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-12">
+        <div className="h-8 w-48 bg-[#0C2D34] mb-8" />
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-3">
+              <div className="aspect-video w-full bg-[#0C2D34] border border-line" />
+              <div className="h-4 w-4/5 bg-[#0C2D34]" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

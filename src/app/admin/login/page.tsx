@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -50,7 +51,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
         <p className="mt-6 font-ui text-xs text-[#7fa7b0]">
-          <a href="/" className="hover:text-[#F8FAFC] transition-colors">← Retour au site TV</a>
+          <Link href="/" className="hover:text-[#F8FAFC] transition-colors">← Retour au site TV</Link>
         </p>
       </div>
     </div>

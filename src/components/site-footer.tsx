@@ -1,5 +1,18 @@
-﻿import { TvHeader } from "@/components/tv-header";
+﻿import { Suspense } from "react";
+import { cacheLife } from "next/cache";
+import { TvHeader } from "@/components/tv-header";
 import { MAIN_SITE_URL } from "@/lib/site";
+
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("max");
+  return new Date().getFullYear();
+}
+
+async function CopyrightYear() {
+  const year = await getCurrentYear();
+  return <>© {year} L&rsquo;indice. Tous droits réservés.</>;
+}
 
 export function SiteFooter() {
   return (
@@ -19,7 +32,11 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-8 border-t border-line pt-5 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
-          <p className="font-ui text-xs text-[#7fa7b0]">© {new Date().getFullYear()} L&rsquo;indice. Tous droits réservés.</p>
+          <p className="font-ui text-xs text-[#7fa7b0]">
+            <Suspense fallback={<span>© L&rsquo;indice. Tous droits réservés.</span>}>
+              <CopyrightYear />
+            </Suspense>
+          </p>
           <p className="font-ui text-xs text-[#7fa7b0]">L&rsquo;indice TV</p>
         </div>
       </div>

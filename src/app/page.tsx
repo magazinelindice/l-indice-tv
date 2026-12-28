@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PublicShell } from "@/components/site-footer";
 import { EpisodeCard, ShowPosterCard, PlayIcon } from "@/components/video-cards";
-import { VideoPlayer } from "@/components/video-player";
+
 import { getFeaturedVideo, getPublishedVideos, getTvShows, embedUrl } from "@/lib/tv";
 import { getTvSettings } from "@/lib/settings";
 import type { Article, TvShow } from "@/lib/types";
@@ -15,18 +15,19 @@ export const metadata = {
 
 type PageProps = { searchParams: Promise<{ q?: string }> };
 
-export default async function HomePage({ searchParams }: PageProps) {
-  const { q } = await searchParams;
+export default function HomePage({ searchParams }: PageProps) {
   return (
     <PublicShell>
       <Suspense fallback={<HomeSkeleton />}>
-        <HomeContent query={q?.trim() ?? ""} />
+        <HomeContent searchParams={searchParams} />
       </Suspense>
     </PublicShell>
   );
 }
 
-async function HomeContent({ query }: { query: string }) {
+async function HomeContent({ searchParams }: { searchParams: PageProps["searchParams"] }) {
+  const { q } = await searchParams;
+  const query = q?.trim() ?? "";
   const [settings, featured, videos, shows] = await Promise.all([
     getTvSettings(),
     getFeaturedVideo(),
