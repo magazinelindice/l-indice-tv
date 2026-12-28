@@ -1,10 +1,9 @@
-﻿import Image from "next/image";
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Suspense } from "react";
 import { PublicShell } from "@/components/site-footer";
-import { EpisodeCard, ShowPosterCard, PlayIcon } from "@/components/video-cards";
-
-import { getFeaturedVideo, getPublishedVideos, getTvShows, embedUrl, thumbnailFor } from "@/lib/tv";
+import { EpisodeCard, ShowPosterCard } from "@/components/video-cards";
+import { TvHeroCarousel, type HeroSlide } from "@/components/tv-hero-carousel";
+import { getPublishedVideos, getTvShows, thumbnailFor } from "@/lib/tv";
 import { getTvSettings } from "@/lib/settings";
 import type { Article, TvShow } from "@/lib/types";
 
@@ -28,9 +27,8 @@ export default function HomePage({ searchParams }: PageProps) {
 async function HomeContent({ searchParams }: { searchParams: PageProps["searchParams"] }) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
-  const [settings, featured, videos, shows] = await Promise.all([
+  const [settings, videos, shows] = await Promise.all([
     getTvSettings(),
-    getFeaturedVideo(),
     getPublishedVideos(24),
     getTvShows(),
   ]);
@@ -42,20 +40,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps["searchPa
       })
     : videos;
 
-  const hero = featured && (!query || filtered.some((v) => v.id === featured.id)) ? featured : filtered[0] ?? null;
-  const rest = filtered.filter((v) => v.id !== hero?.id);
   const showMap = new Map(shows.map((s) => [s.id, s]));
-
+  const heroSlides = buildHeroSlides(settings.tv_live_enabled, settings.tv_live_title, settings.tv_live_url, filtered, showMap);
+  const heroIds = new Set(heroSlides.filter((s) => s.kind === "video").map((s) => s.key.replace(/^video:/, "")));
+  const rest = filtered.filter((v) => !heroIds.has(v.id));
   const grouped = groupByShow(rest, showMap);
 
   return (
     <>
-      {settings.tv_live_enabled && settings.tv_live_url ? (
-        <LiveBanner title={settings.tv_live_title} url={settings.tv_live_url} />
-      ) : null}
-
       {query ? (
-        <section className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10">
+        <section className="mx-auto max-w-[1600px] px-4 sm:px-6 pt-28 md:pt-36 pb-10">
           <p className="meta-label text-muted">Résultats de recherche</p>
           <h1 className="mt-2 font-display text-4xl font-semibold text-ink">« {query} »</h1>
           <p className="mt-2 font-ui text-sm text-muted">{filtered.length} vidéo{filtered.length > 1 ? "s" : ""}</p>
@@ -69,7 +63,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps["searchPa
         </section>
       ) : (
         <>
-          {hero ? <Hero article={hero} show={hero.tv_show_id ? showMap.get(hero.tv_show_id) ?? null : null} /> : <EmptyHero />}
+          <TvHeroCarousel slides={heroSlides} />
 
           {shows.length > 0 && (
             <section id="emissions" className="mx-auto max-w-[1600px] px-4 sm:px-6 py-14 border-t border-line">
@@ -106,7 +100,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps["searchPa
               <div className="flex items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="meta-label text-accent-bright">Émission</p>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-ink">{show.title}</h2>
+                  <h2 className="mt-2 font-display text-3xl font-semibold text-ink">{show.title}</h2>
                   {show.description && <p className="mt-2 font-ui text-sm text-muted max-w-2xl line-clamp-2">{show.description}</p>}
                 </div>
                 <Link href={`/emission/${show.slug}`} className="hidden sm:inline-flex font-ui text-[11px] font-bold tracking-[0.1em] uppercase text-muted hover:text-ink transition-colors shrink-0">
@@ -140,126 +134,67 @@ function groupByShow(videos: Article[], showMap: Map<string, TvShow>): { show: T
   return out;
 }
 
-function Hero({ article, show }: { article: Article; show: TvShow | null }) {
-  const image = thumbnailFor(article);
-  return (
-    <section className="relative min-h-[75vh] lg:min-h-[78vh] flex items-end overflow-hidden border-b border-line bg-[#081d22]">
-      {image && (
-        <Image
-          src={image}
-          alt={article.title}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#081d22] via-[#081d22]/55 to-[#081d22]/10" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#081d22]/85 via-[#081d22]/30 to-transparent" />
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col justify-end min-h-[75vh] lg:min-h-[78vh] px-4 sm:px-6 pt-28 md:pt-36 pb-12 sm:pb-16 lg:pb-20">
-        <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="meta-label bg-[#990F3D] text-white px-2.5 py-1">
-              {show?.title ?? article.category ?? "À la une"}
-            </span>
-            {article.video_duration && (
-              <span className="meta-label text-[#d6e5e8]">{article.video_duration}</span>
-            )}
-          </div>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-7xl font-semibold leading-[0.95] tracking-tight text-ink">
-            {article.title}
-          </h1>
-          {article.dek && (
-            <p className="mt-5 max-w-2xl font-ui text-base sm:text-lg leading-relaxed text-[#d6e5e8]">
-              {article.dek}
-            </p>
-          )}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href={`/watch/${article.slug}`} className="btn-primary">
-              <PlayIcon className="h-4 w-4" />
-              <span>Regarder maintenant</span>
-            </Link>
-            {show && (
-              <Link href={`/emission/${show.slug}`} className="btn-ghost">
-                Voir l&rsquo;émission
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function extractYt(url: string): string | null {
-  try {
-    const u = new URL(url);
-    if (u.hostname.includes("youtu.be")) return u.pathname.replace("/", "") || null;
-    if (u.hostname.includes("youtube.com")) return u.searchParams.get("v") || u.pathname.split("/").pop() || null;
-  } catch { return null; }
-  return null;
-}
-
-function LiveBanner({ title, url }: { title: string | null; url: string }) {
-  const embed = embedUrl(url);
-  const isFile = /\.(mp4|webm|m3u8)(\?|$)/i.test(url);
-  return (
-    <section id="direct" className="border-b border-line bg-[#0A252B]">
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-8 sm:py-10">
-        <div className="flex items-center gap-3 mb-5">
-          <span className="relative flex h-3 w-3">
-            <span className="live-dot absolute inline-flex h-full w-full rounded-full bg-[#E11D48]"></span>
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-[#E11D48]"></span>
-          </span>
-          <p className="meta-label text-[#ff6b8f]">En direct</p>
-          {title && <p className="font-ui text-sm text-muted ml-2">{title}</p>}
-        </div>
-        <div className="max-w-5xl">
-          <div className="aspect-video w-full bg-black border border-line overflow-hidden">
-            {isFile ? (
-              <video className="w-full h-full" controls autoPlay playsInline src={url} />
-            ) : embed ? (
-              <iframe
-                src={embed + (embed.includes("?") ? "&" : "?") + "autoplay=1"}
-                title={title ?? "Direct L'indice TV"}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted font-ui">Flux en direct indisponible.</div>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function EmptyHero() {
-  return (
-    <section className="min-h-[55vh] flex items-end border-b border-line bg-[#0A252B]">
-      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-16">
-        <p className="meta-label text-accent-bright">L&rsquo;indice TV</p>
-        <h1 className="mt-4 font-display text-5xl sm:text-7xl font-semibold leading-[0.95] tracking-tight text-ink max-w-4xl">
-          La vidéo, au cœur de l&rsquo;info.
-        </h1>
-        <p className="mt-6 max-w-2xl font-ui text-lg text-muted leading-relaxed">
-          Émissions, interviews et reportages. Les premiers épisodes arrivent bientôt.
-        </p>
-      </div>
-    </section>
-  );
+function buildHeroSlides(
+  liveEnabled: boolean,
+  liveTitle: string | null,
+  liveUrl: string | null,
+  videos: Article[],
+  showMap: Map<string, TvShow>,
+): HeroSlide[] {
+  const slides: HeroSlide[] = [];
+  if (liveEnabled && liveUrl) {
+    slides.push({
+      key: "live",
+      kind: "live",
+      badge: "En direct",
+      title: liveTitle?.trim() || "Le direct L'indice TV",
+      dek: "Suivez le direct de L'indice TV en temps réel.",
+      href: liveUrl,
+      mediaUrl: liveUrl,
+      posterUrl: null,
+      duration: null,
+    });
+  }
+  const maxVideos = liveEnabled && liveUrl ? 3 : 4;
+  for (const v of videos.slice(0, maxVideos)) {
+    slides.push({
+      key: `video:${v.id}`,
+      kind: "video",
+      badge: (v.tv_show_id ? showMap.get(v.tv_show_id)?.title : null) ?? v.category ?? "À la une",
+      title: v.title,
+      dek: v.dek ?? "",
+      href: `/watch/${v.slug}`,
+      mediaUrl: v.video_url ?? null,
+      posterUrl: thumbnailFor(v),
+      duration: v.video_duration ?? null,
+    });
+  }
+  return slides.slice(0, 4);
 }
 
 function HomeSkeleton() {
   return (
-    <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10 animate-pulse">
-      <div className="aspect-[21/9] w-full bg-[#0C2D34]" />
-      <div className="mt-10 h-8 w-64 bg-[#0C2D34]" />
-      <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
-        {[0,1,2,3].map((i) => <div key={i} className="aspect-[2/3] bg-[#0C2D34]" />)}
+    <div className="animate-pulse border-b border-line bg-[#081d22] pt-20 md:pt-24">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 pt-6">
+        <div className="flex gap-2 mb-8">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-[3px] flex-1 bg-white/15 rounded-full" />)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[38%_62%] gap-8 items-center py-12">
+          <div className="space-y-4">
+            <div className="h-6 w-28 bg-[#174E59]" />
+            <div className="h-10 w-full max-w-md bg-[#0C2D34]" />
+            <div className="h-10 w-4/5 max-w-sm bg-[#0C2D34]" />
+            <div className="h-4 w-full max-w-sm bg-[#0C2D34]" />
+            <div className="h-4 w-2/3 max-w-xs bg-[#0C2D34]" />
+          </div>
+          <div className="aspect-video w-full bg-[#0C2D34] border border-[#1F5E6B]" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10">
+        <div className="mt-2 h-8 w-64 bg-[#0C2D34]" />
+        <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[2/3] bg-[#0C2D34]" />)}
+        </div>
       </div>
     </div>
   );
