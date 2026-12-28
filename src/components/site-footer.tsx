@@ -2,6 +2,7 @@
 import { cacheLife } from "next/cache";
 import { TvHeader } from "@/components/tv-header";
 import { MAIN_SITE_URL } from "@/lib/site";
+import { getTvSettings } from "@/lib/settings";
 
 async function getCurrentYear() {
   "use cache";
@@ -44,13 +45,21 @@ export function SiteFooter() {
   );
 }
 
+async function LiveHeader() {
+  const settings = await getTvSettings();
+  const isLive = settings.tv_live_enabled === true && Boolean(settings.tv_live_url?.trim());
+  return <TvHeader isLive={isLive} />;
+}
+
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#990F3D] focus:px-4 focus:py-2 focus:text-sm focus:text-white">
         Aller au contenu principal
       </a>
-      <TvHeader />
+      <Suspense fallback={<TvHeader isLive={false} />}>
+        <LiveHeader />
+      </Suspense>
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
