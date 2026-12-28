@@ -155,6 +155,7 @@ export function TvHeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
+      id="direct"
       className="relative border-b border-line bg-[#081d22] pt-20 md:pt-24 overflow-hidden"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -338,7 +339,7 @@ export function TvHeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
 function EmptyHero() {
   return (
-    <section className="min-h-[55vh] flex items-end border-b border-line bg-[#0A252B] pt-20 md:pt-24">
+    <section id="direct" className="min-h-[55vh] flex items-end border-b border-line bg-[#0A252B] pt-20 md:pt-24">
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12 py-16">
         <p className="meta-label text-accent-bright">L&rsquo;indice TV</p>
         <h1 className="mt-4 font-display text-5xl sm:text-7xl font-semibold leading-[0.95] tracking-tight text-ink max-w-4xl">
