@@ -180,22 +180,26 @@ export function TvHeroCarousel({ slides }: { slides: HeroSlide[] }) {
         </div>
 
         <div className="relative">
-          <button
-            type="button"
-            aria-label="Slide précédent"
-            onClick={() => { go(safeIndex - 1); setPaused(true); }}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 sm:-translate-x-10 xl:-translate-x-16 z-20 h-14 w-10 flex items-center justify-center text-white/75 hover:text-white transition-colors"
-          >
-            <Chevron direction="left" />
-          </button>
-          <button
-            type="button"
-            aria-label="Slide suivant"
-            onClick={() => { go(safeIndex + 1); setPaused(true); }}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 sm:translate-x-10 xl:translate-x-16 z-20 h-14 w-10 flex items-center justify-center text-white/75 hover:text-white transition-colors"
-          >
-            <Chevron direction="right" />
-          </button>
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Slide précédent"
+                onClick={() => { go(safeIndex - 1); setPaused(true); }}
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 sm:-translate-x-10 xl:-translate-x-16 z-20 h-14 w-10 flex items-center justify-center text-white/75 hover:text-white transition-colors"
+              >
+                <Chevron direction="left" />
+              </button>
+              <button
+                type="button"
+                aria-label="Slide suivant"
+                onClick={() => { go(safeIndex + 1); setPaused(true); }}
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 sm:translate-x-10 xl:translate-x-16 z-20 h-14 w-10 flex items-center justify-center text-white/75 hover:text-white transition-colors"
+              >
+                <Chevron direction="right" />
+              </button>
+            </>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-[38%_62%] gap-8 items-center max-w-7xl mx-auto px-0 sm:px-6 lg:px-12 py-12 min-h-[60vh]">
             <div className="max-w-xl">

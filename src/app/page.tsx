@@ -29,7 +29,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps["searchPa
   const query = q?.trim() ?? "";
   const [settings, videos, shows] = await Promise.all([
     getTvSettings(),
-    getPublishedVideos(24),
+    getPublishedVideos(100),
     getTvShows(),
   ]);
 
@@ -142,7 +142,8 @@ function buildHeroSlides(
   showMap: Map<string, TvShow>,
 ): HeroSlide[] {
   const slides: HeroSlide[] = [];
-  if (liveEnabled && liveUrl) {
+  const hasLive = liveEnabled && Boolean(liveUrl?.trim());
+  if (hasLive && liveUrl) {
     slides.push({
       key: "live",
       kind: "live",
@@ -155,8 +156,10 @@ function buildHeroSlides(
       duration: null,
     });
   }
-  const maxVideos = liveEnabled && liveUrl ? 3 : 4;
-  for (const v of videos.slice(0, maxVideos)) {
+
+  const featured = videos.filter((v) => v.is_featured === true).slice(0, 5);
+  const heroVideos = featured.length > 0 ? featured : !hasLive && videos.length > 0 ? [videos[0]] : [];
+  for (const v of heroVideos) {
     slides.push({
       key: `video:${v.id}`,
       kind: "video",
@@ -169,7 +172,7 @@ function buildHeroSlides(
       duration: v.video_duration ?? null,
     });
   }
-  return slides.slice(0, 4);
+  return slides;
 }
 
 function HomeSkeleton() {
