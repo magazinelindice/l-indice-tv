@@ -20,7 +20,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-display text-2xl font-semibold text-ink">L&rsquo;indice <span className="text-muted">TV</span></p>
+            <p className="font-display text-2xl font-semibold text-ink">L&rsquo;indice</p>
             <p className="mt-2 max-w-md font-ui text-sm text-muted leading-relaxed">
               La plateforme vidéo de L&rsquo;indice. Émissions, analyses, reportages et direct.
             </p>
@@ -37,7 +37,7 @@ export function SiteFooter() {
               <CopyrightYear />
             </Suspense>
           </p>
-          <p className="font-ui text-xs text-[#7fa7b0]">L&rsquo;indice TV</p>
+          <p className="font-ui text-xs text-[#7fa7b0]">L&rsquo;indice</p>
         </div>
       </div>
     </footer>

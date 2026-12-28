@@ -14,9 +14,8 @@ export function TvHeader() {
     <header className="sticky top-0 z-50 border-b border-line bg-[#113E47]/95 backdrop-blur supports-[backdrop-filter]:bg-[#113E47]/85">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6 min-w-0">
-          <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="L'indice TV - Accueil">
-            <Image src="/Logo.png" alt="L'indice TV" width={140} height={46} className="h-8 w-auto" priority />
-            <span className="hidden sm:inline font-ui text-[11px] font-bold tracking-[0.22em] text-muted uppercase mt-1">TV</span>
+          <Link href="/" className="flex items-center shrink-0" aria-label="L'indice webtv - Accueil">
+            <Image src="/Logo.png" alt="L'indice webtv" width={265} height={90} className="h-9 md:h-11 w-auto object-contain" priority />
           </Link>
           <nav aria-label="Navigation TV" className="hidden lg:flex items-center gap-5">
             {NAV.map((item) => (
