@@ -194,8 +194,19 @@ export function isDirectVideoFile(url: string): boolean {
   return /\.(mp4|webm|ogg)(\?|$)/i.test(url);
 }
 
-export function thumbnailFor(article: Article): string | null {
-  if (article.image_url) return article.image_url;
+export function isLikelyImageUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const v = url.trim();
+  if (!v) return false;
+  if (/\.(jpe?g|png|webp|gif|avif|svg)(\?|#|$)/i.test(v)) return true;
+  if (v.includes("/vi/")) return true;
+  if (v.includes("supabase")) return true;
+  return false;
+}
+
+export function thumbnailFor(article: Pick<Article, "image_url" | "video_url">): string | null {
+  const img = article.image_url?.trim();
+  if (img && isLikelyImageUrl(img)) return img;
   const yt = youtubeId(article.video_url ?? "");
   if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
   return null;

@@ -1,5 +1,5 @@
 ﻿import type { Article } from "@/lib/types";
-import { embedUrl, isDirectVideoFile } from "@/lib/tv";
+import { embedUrl, isDirectVideoFile, isLikelyImageUrl } from "@/lib/tv";
 
 export function VideoPlayer({ article, autoPlay = false, title }: { article: Article; autoPlay?: boolean; title?: string }) {
   const raw = article.video_url ?? "";
@@ -23,7 +23,7 @@ export function VideoPlayer({ article, autoPlay = false, title }: { article: Art
           autoPlay={autoPlay}
           playsInline
           preload="metadata"
-          poster={article.image_url ?? undefined}
+          poster={isLikelyImageUrl(article.image_url) ? article.image_url ?? undefined : undefined}
         >
           <source src={embed} />
         </video>

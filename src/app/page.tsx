@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PublicShell } from "@/components/site-footer";
 import { EpisodeCard, ShowPosterCard, PlayIcon } from "@/components/video-cards";
 
-import { getFeaturedVideo, getPublishedVideos, getTvShows, embedUrl } from "@/lib/tv";
+import { getFeaturedVideo, getPublishedVideos, getTvShows, embedUrl, thumbnailFor } from "@/lib/tv";
 import { getTvSettings } from "@/lib/settings";
 import type { Article, TvShow } from "@/lib/types";
 
@@ -141,7 +141,7 @@ function groupByShow(videos: Article[], showMap: Map<string, TvShow>): { show: T
 }
 
 function Hero({ article, show }: { article: Article; show: TvShow | null }) {
-  const image = article.image_url || (article.video_url ? `https://i.ytimg.com/vi/${extractYt(article.video_url) ?? ""}/maxresdefault.jpg` : null);
+  const image = thumbnailFor(article);
   return (
     <section className="relative min-h-[75vh] lg:min-h-[78vh] flex items-end overflow-hidden border-b border-line bg-[#081d22]">
       {image && (
